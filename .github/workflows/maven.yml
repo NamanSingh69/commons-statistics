@@ -18,7 +18,7 @@ name: Java CI
 on:
   push:
     branches:
-      - 'master'
+      - 'ci/**'
   pull_request: {}
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
 
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       max-parallel: 20
       matrix:
         java: [ 8, 11, 17, 21 ]
@@ -56,3 +57,10 @@ jobs:
       run: |
         mvn --show-version --batch-mode --no-transfer-progress -P examples clean install -Dmaven.javadoc.skip
         mvn -P examples javadoc:javadoc -Dmaven.javadoc.skip=false
+    - name: New tests must fail without the fix
+      if: matrix.java == 17
+      run: |
+        git fetch --depth 1 https://github.com/apache/commons-statistics.git master
+        git checkout FETCH_HEAD -- commons-statistics-distribution/src/main
+        mvn --batch-mode --no-transfer-progress -pl commons-statistics-distribution -am test -Dtest=TruncatedNormalDistributionTest -Dsurefire.failIfNoSpecifiedTests=false > before.txt 2>&1 && exit 1
+        grep -E "Tests run|ERROR.*TruncatedNormal" before.txt | head -60
