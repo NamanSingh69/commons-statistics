@@ -62,5 +62,7 @@ jobs:
       run: |
         git fetch --depth 1 https://github.com/apache/commons-statistics.git master
         git checkout FETCH_HEAD -- commons-statistics-distribution/src/main
-        mvn --batch-mode --no-transfer-progress -pl commons-statistics-distribution -am test -Dtest=TruncatedNormalDistributionTest -Dsurefire.failIfNoSpecifiedTests=false > before.txt 2>&1 && exit 1
-        grep -E "Tests run|ERROR.*TruncatedNormal" before.txt | head -60
+        mvn --batch-mode --no-transfer-progress -pl commons-statistics-distribution surefire:help > /dev/null || true
+        mvn --batch-mode --no-transfer-progress -pl commons-statistics-distribution test -Drat.skip -Dcheckstyle.skip -Dtest=TruncatedNormalDistributionTest > before.txt 2>&1 || true
+        tail -60 before.txt
+        grep -E "Tests run: 272, Failures: [1-9]" before.txt
