@@ -63,6 +63,6 @@ jobs:
         git fetch --depth 1 https://github.com/apache/commons-statistics.git master
         git checkout FETCH_HEAD -- commons-statistics-distribution/src/main
         mvn --batch-mode --no-transfer-progress -pl commons-statistics-distribution surefire:help > /dev/null || true
-        mvn --batch-mode --no-transfer-progress -pl commons-statistics-distribution test -Drat.skip -Dcheckstyle.skip -Dtest=PascalDistributionTest > before.txt 2>&1 || true
+        mvn --batch-mode --no-transfer-progress -pl commons-statistics-distribution test -Drat.skip -Dcheckstyle.skip -Dtest=PascalDistributionTest,BinomialDistributionTest > before.txt 2>&1 || true
         tail -60 before.txt
         grep -E "Tests run: [0-9]+, Failures: [1-9]" before.txt

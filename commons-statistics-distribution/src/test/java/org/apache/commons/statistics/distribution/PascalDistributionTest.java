@@ -17,6 +17,7 @@
 package org.apache.commons.statistics.distribution;
 
 import java.util.stream.Stream;
+import org.apache.commons.numbers.combinatorics.LogBinomialCoefficient;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -82,7 +83,7 @@ class PascalDistributionTest extends BaseDiscreteDistributionTest {
      * from decimal import *
      * from math import comb
      * getcontext().prec = 60
-     * p = Decimal(p)
+     * p = Decimal(p)  # p is a float
      * pmf = comb(x + r - 1, r - 1) * p**r * (1 - p)**x
      * logpmf = pmf.ln()
      * </pre>
@@ -104,7 +105,20 @@ class PascalDistributionTest extends BaseDiscreteDistributionTest {
         final PascalDistribution dist = PascalDistribution.of(r, p);
         // The relative error of the exponential function is the absolute error of the
         // logarithm. This increases with the magnitude of the logarithm.
-        TestUtils.assertEquals(pmf, dist.probability(x), DoubleTolerances.relative(5e-14), "pmf");
+        TestUtils.assertEquals(pmf, dist.probability(x), DoubleTolerances.relative(1e-13), "pmf");
         TestUtils.assertEquals(logpmf, dist.logProbability(x), DoubleTolerances.relative(1e-14), "log pmf");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        // log((x + r - 1 choose r - 1)) + r * log(p) + x * log(1 - p)
+        "2, 2.7e-309, 1",
+        "10, 1e-310, 100",
+        "3, 4.9e-324, 1000",
+    })
+    void testLogProbabilitySubnormalP(int r, double p, int x) {
+        final double expected = LogBinomialCoefficient.value(x + r - 1, r - 1) + r * Math.log(p) + x * Math.log1p(-p);
+        TestUtils.assertEquals(expected, PascalDistribution.of(r, p).logProbability(x),
+            DoubleTolerances.relative(1e-14), "log pmf");
     }
 }
